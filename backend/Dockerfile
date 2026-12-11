@@ -34,5 +34,6 @@ HuggingFaceEmbeddings( \
 ENV TRANSFORMERS_OFFLINE=1
 
 ENV HF_HUB_OFFLINE=1
+ENV PIP_TRUSTED_HOST="pypi.org files.pythonhosted.org download.pytorch.org pypi.python.org"
 
 CMD ["gunicorn", "-w", "1", "--timeout", "120", "-b", "0.0.0.0:7860", "app:rag_api"]
