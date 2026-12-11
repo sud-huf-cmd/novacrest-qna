@@ -13,7 +13,10 @@ from rag_utils import retrieve, rag
 # ---------------------------------------------------------
 
 EMBED_MODEL = "BAAI/bge-base-en-v1.5"
-VECTORSTORE_PATH = "faiss_index"
+
+# Use absolute path resolving to prevent directory/path errors
+base_dir = os.path.dirname(os.path.abspath(__file__))
+VECTORSTORE_PATH = os.path.join(base_dir, "faiss_index")
 
 # ---------------------------------------------------------
 # Initialize the Flask application
