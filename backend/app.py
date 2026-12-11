@@ -14,9 +14,15 @@ from rag_utils import retrieve, rag
 
 EMBED_MODEL = "BAAI/bge-base-en-v1.5"
 
-# Use absolute path resolving to prevent directory/path errors
+# Resolve absolute path inside Docker container /app
 base_dir = os.path.dirname(os.path.abspath(__file__))
 VECTORSTORE_PATH = os.path.join(base_dir, "faiss_index")
+
+print(f"[BACKEND INIT] Looking for FAISS index at: {VECTORSTORE_PATH}")
+if not os.path.exists(VECTORSTORE_PATH):
+    print(f"[WARNING] Path {VECTORSTORE_PATH} does not exist!")
+    # Fallback to local reference check
+    print(f"Current working directory contains: {os.listdir(base_dir)}")
 
 # ---------------------------------------------------------
 # Initialize the Flask application
@@ -24,7 +30,6 @@ VECTORSTORE_PATH = os.path.join(base_dir, "faiss_index")
 
 rag_api = Flask("NovaCrest API")
 
-# Global Error Handler to catch and display the exact 500 error reason
 @rag_api.errorhandler(Exception)
 def handle_exception(e):
     print("!!! BACKEND ERROR DETECTED !!!")
@@ -49,13 +54,16 @@ embeddings = HuggingFaceEmbeddings(
 # Load the saved FAISS vector store
 # ---------------------------------------------------------
 
-vectorstore = FAISS.load_local(
-    VECTORSTORE_PATH,
-    embeddings,
-    allow_dangerous_deserialization=True
-)
-
-print(f"Vectors stored: {vectorstore.index.ntotal}")
+try:
+    vectorstore = FAISS.load_local(
+        VECTORSTORE_PATH,
+        embeddings,
+        allow_dangerous_deserialization=True
+    )
+    print(f"Vectors stored: {vectorstore.index.ntotal}")
+except Exception as e:
+    print(f"[CRITICAL ERROR] Failed to load FAISS index from {VECTORSTORE_PATH}: {str(e)}")
+    raise e
 
 # ---------------------------------------------------------
 # Default route
@@ -64,10 +72,6 @@ print(f"Vectors stored: {vectorstore.index.ntotal}")
 @rag_api.get("/")
 def home():
     return "Welcome to the NovaCrest AG API!"
-
-# ---------------------------------------------------------
-# Relevant chunks endpoint
-# ---------------------------------------------------------
 
 @rag_api.post("/v1/relevant_chunks")
 def relevant_chunks():
@@ -81,10 +85,6 @@ def relevant_chunks():
         "relevant_chunks": chunks
     })
 
-# ---------------------------------------------------------
-# Answer with relevant chunks endpoint
-# ---------------------------------------------------------
-
 @rag_api.post("/v1/answer_with_relevant_chunks")
 def answer_with_relevant_chunks():
     data = request.get_json()
@@ -94,12 +94,11 @@ def answer_with_relevant_chunks():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
-    
-    # Optionally extract keys from request body
+
+    # Retrieve keys from payload
     openai_api_key = data.get("openai_api_key")
     openai_api_base = data.get("openai_api_base")
 
-    # Run the complete RAG pipeline
     answer, chunks = rag(
         query=query,
         k=k,
@@ -123,10 +122,6 @@ def answer_with_relevant_chunks():
         "answer": answer
     })
 
-# ---------------------------------------------------------
-# Answer endpoint
-# ---------------------------------------------------------
-
 @rag_api.post("/v1/answer")
 def answer():
     data = request.get_json()
@@ -136,8 +131,7 @@ def answer():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
-    
-    # Optionally extract keys from request body
+
     openai_api_key = data.get("openai_api_key")
     openai_api_base = data.get("openai_api_base")
 
