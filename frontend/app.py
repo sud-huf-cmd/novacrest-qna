@@ -6,7 +6,8 @@ import requests
 # Configuration
 # ---------------------------------------------------------
 
-BACKEND_URL = "http://localhost:7860"
+#BACKEND_URL = "http://localhost:7860"
+BACKEND_URL = "https://sturdy-chainsaw-9645xv6qp75jcpq65-7860.app.github.dev"
 
 
 # ---------------------------------------------------------
