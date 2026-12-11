@@ -6,11 +6,12 @@ COPY . .
 
 RUN pip install --no-cache-dir --upgrade pip
 
-RUN pip install --no-cache-dir \
+# Install CPU-only PyTorch with extra retries and longer timeouts to handle network instability
+RUN pip install --no-cache-dir --timeout 100 --retries 10 \
     torch \
     --index-url https://download.pytorch.org/whl/cpu
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --timeout 100 --retries 10 -r requirements.txt
 
 ENV HF_HOME=/app/huggingface
 
