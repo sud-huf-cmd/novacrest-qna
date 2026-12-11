@@ -24,7 +24,6 @@ rag_api = Flask("NovaCrest API")
 # Global Error Handler to catch and display the exact 500 error reason
 @rag_api.errorhandler(Exception)
 def handle_exception(e):
-    # Pass through HTTP errors
     print("!!! BACKEND ERROR DETECTED !!!")
     tb = traceback.format_exc()
     print(tb)
@@ -92,6 +91,10 @@ def answer_with_relevant_chunks():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
+    
+    # Optionally extract keys from request body
+    openai_api_key = data.get("openai_api_key")
+    openai_api_base = data.get("openai_api_base")
 
     # Run the complete RAG pipeline
     answer, chunks = rag(
@@ -101,7 +104,9 @@ def answer_with_relevant_chunks():
         temperature=temperature,
         top_p=top_p,
         max_tokens=max_tokens,
-        vectorstore=vectorstore
+        vectorstore=vectorstore,
+        openai_api_key=openai_api_key,
+        openai_api_base=openai_api_base
     )
 
     return jsonify({
@@ -128,6 +133,10 @@ def answer():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
+    
+    # Optionally extract keys from request body
+    openai_api_key = data.get("openai_api_key")
+    openai_api_base = data.get("openai_api_base")
 
     generated_answer, _ = rag(
         query=query,
@@ -136,7 +145,9 @@ def answer():
         temperature=temperature,
         top_p=top_p,
         max_tokens=max_tokens,
-        vectorstore=vectorstore
+        vectorstore=vectorstore,
+        openai_api_key=openai_api_key,
+        openai_api_base=openai_api_base
     )
 
     return jsonify({
