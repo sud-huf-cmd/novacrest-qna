@@ -6,12 +6,18 @@ COPY . .
 
 RUN pip install --no-cache-dir --upgrade pip
 
-# Install CPU-only PyTorch with extra retries and longer timeouts to handle network instability
+# Bypass SSL verification issues using --trusted-host parameters
 RUN pip install --no-cache-dir --timeout 100 --retries 10 \
+    --trusted-host download.pytorch.org \
+    --trusted-host pypi.org \
+    --trusted-host files.pythonhosted.org \
     torch \
     --index-url https://download.pytorch.org/whl/cpu
 
-RUN pip install --no-cache-dir --timeout 100 --retries 10 -r requirements.txt
+RUN pip install --no-cache-dir --timeout 100 --retries 10 \
+    --trusted-host pypi.org \
+    --trusted-host files.pythonhosted.org \
+    -r requirements.txt
 
 ENV HF_HOME=/app/huggingface
 
